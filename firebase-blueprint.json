@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "TeacherSettings": {
+      "title": "TeacherSettings",
+      "description": "Pengaturan identitas guru, sekolah, KKTP, dan format lembar jawaban LJK",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID guru pemilik" },
+        "teacherName": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "kktp": { "type": "number", "description": "Kriteria Ketercapaian Tujuan Pembelajaran (0-100)" },
+        "kktpConfirmedByTeacher": { "type": "boolean" },
+        "ljkColumns": { "type": "integer" },
+        "ljkDirection": { "type": "string", "enum": ["VERTIKAL", "HORIZONTAL"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "teacherName", "schoolName", "academicYear", "kktp", "kktpConfirmedByTeacher", "ljkColumns", "ljkDirection", "createdAt", "updatedAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Data asesmen sumatif IPS kelas IX beserta kunci jawaban PG 1-40 dan rubrik uraian 41-45",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "gradeClass": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "sourceSoalFileName": { "type": "string" },
+        "sourceKisiFileName": { "type": "string" },
+        "pgKeys": { "type": "array", "description": "Kunci jawaban PG nomor 1-40" },
+        "pgTopics": { "type": "array", "description": "Materi tiap soal PG nomor 1-40" },
+        "pgQuestionSummaries": { "type": "array", "description": "Ringkasan soal PG nomor 1-40" },
+        "essayRubrics": { "type": "array", "description": "Rubrik penskoran uraian nomor 41-45" },
+        "extractionWarnings": { "type": "array", "description": "Peringatan ketidakkonsistenan dokumen" },
+        "confirmedByTeacher": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "subject", "gradeClass", "academicYear", "teacherName", "durationMinutes", "sourceSoalFileName", "sourceKisiFileName", "pgKeys", "pgTopics", "pgQuestionSummaries", "essayRubrics", "extractionWarnings", "confirmedByTeacher", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data peserta didik kelas IX SMP",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "className": { "type": "string" },
+        "absentNumber": { "type": "integer" },
+        "nisn": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "className", "absentNumber", "nisn", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Hasil jawaban, koreksi otomatis/verifikasi guru, dan nilai akhir peserta didik",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "assessmentId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentClass": { "type": "string" },
+        "absentNumber": { "type": "integer" },
+        "pgAnswers": { "type": "array" },
+        "pgCorrectCount": { "type": "integer" },
+        "essayResults": { "type": "array" },
+        "essayTotalScore": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "finalGrade": { "type": "number" },
+        "teacherNote": { "type": "string" },
+        "pgPhotoPath": { "type": "string" },
+        "essayPhotoPaths": { "type": "array" },
+        "gradingStatus": { "type": "string", "enum": ["BELUM_DIKOREKSI", "PERLU_VERIFIKASI", "SELESAI"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "assessmentId", "studentId", "studentName", "studentClass", "absentNumber", "pgAnswers", "pgCorrectCount", "essayResults", "essayTotalScore", "totalScore", "finalGrade", "teacherNote", "pgPhotoPath", "essayPhotoPaths", "gradingStatus", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/TeacherSettings" },
+      "description": "Pengaturan aplikasi dan KKTP milik guru"
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Daftar asesmen IPS kelas IX dan pedoman penskoran milik guru"
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Daftar peserta didik milik guru"
+    },
+    "/users/{userId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Hasil koreksi PG, uraian, dan rekap nilai peserta didik"
+    }
+  }
+}

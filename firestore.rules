@@ -1,0 +1,177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidTeacherSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 160 &&
+             data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 30 &&
+             data.kktp is number && data.kktp >= 0 && data.kktp <= 100 &&
+             data.kktpConfirmedByTeacher is bool &&
+             data.ljkColumns is int && data.ljkColumns >= 1 && data.ljkColumns <= 4 &&
+             data.ljkDirection is string && (data.ljkDirection == 'VERTIKAL' || data.ljkDirection == 'HORIZONTAL');
+    }
+
+    function isValidAssessment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120 &&
+             data.gradeClass is string && data.gradeClass.size() >= 1 && data.gradeClass.size() <= 40 &&
+             data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 30 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
+             data.sourceSoalFileName is string && data.sourceSoalFileName.size() <= 200 &&
+             data.sourceKisiFileName is string && data.sourceKisiFileName.size() <= 200 &&
+             data.pgKeys is list && data.pgKeys.size() <= 40 && (data.pgKeys.size() == 0 || data.pgKeys[0] is string) &&
+             data.pgTopics is list && data.pgTopics.size() <= 40 && (data.pgTopics.size() == 0 || data.pgTopics[0] is string) &&
+             data.pgQuestionSummaries is list && data.pgQuestionSummaries.size() <= 40 && (data.pgQuestionSummaries.size() == 0 || data.pgQuestionSummaries[0] is string) &&
+             data.essayRubrics is list && data.essayRubrics.size() <= 10 &&
+             data.extractionWarnings is list && data.extractionWarnings.size() <= 50 && (data.extractionWarnings.size() == 0 || data.extractionWarnings[0] is string) &&
+             data.confirmedByTeacher is bool;
+    }
+
+    function isValidStudent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+             data.absentNumber is int && data.absentNumber >= 1 && data.absentNumber <= 200 &&
+             data.nisn is string && data.nisn.size() <= 40;
+    }
+
+    function isValidSubmission(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.assessmentId) &&
+             isValidId(data.studentId) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 40 &&
+             data.absentNumber is int && data.absentNumber >= 1 && data.absentNumber <= 200 &&
+             data.pgAnswers is list && data.pgAnswers.size() <= 40 && (data.pgAnswers.size() == 0 || data.pgAnswers[0] is string) &&
+             data.pgCorrectCount is int && data.pgCorrectCount >= 0 && data.pgCorrectCount <= 40 &&
+             data.essayResults is list && data.essayResults.size() <= 10 &&
+             data.essayTotalScore is number && data.essayTotalScore >= 0 && data.essayTotalScore <= 30 &&
+             data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 70 &&
+             data.finalGrade is number && data.finalGrade >= 0 && data.finalGrade <= 100 &&
+             data.teacherNote is string && data.teacherNote.size() <= 1000 &&
+             data.pgPhotoPath is string && data.pgPhotoPath.size() <= 300 &&
+             data.essayPhotoPaths is list && data.essayPhotoPaths.size() <= 10 && (data.essayPhotoPaths.size() == 0 || data.essayPhotoPaths[0] is string) &&
+             data.gradingStatus is string && (data.gradingStatus == 'BELUM_DIKOREKSI' || data.gradingStatus == 'PERLU_VERIFIKASI' || data.gradingStatus == 'SELESAI');
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll(['userId', 'teacherName', 'schoolName', 'academicYear', 'kktp', 'kktpConfirmedByTeacher', 'ljkColumns', 'ljkDirection', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'teacherName', 'schoolName', 'academicYear', 'kktp', 'kktpConfirmedByTeacher', 'ljkColumns', 'ljkDirection', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidTeacherSettings(incoming(), userId);
+      allow update: if isSignedIn() &&
+                       isValidTeacherSettings(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['teacherName', 'schoolName', 'academicYear', 'kktp', 'kktpConfirmedByTeacher', 'ljkColumns', 'ljkDirection', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/assessments/{assessmentId} {
+      allow get: if isOwner(userId) && isValidId(assessmentId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(assessmentId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'subject', 'gradeClass', 'academicYear', 'teacherName', 'durationMinutes', 'sourceSoalFileName', 'sourceKisiFileName', 'pgKeys', 'pgTopics', 'pgQuestionSummaries', 'essayRubrics', 'extractionWarnings', 'confirmedByTeacher', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'subject', 'gradeClass', 'academicYear', 'teacherName', 'durationMinutes', 'sourceSoalFileName', 'sourceKisiFileName', 'pgKeys', 'pgTopics', 'pgQuestionSummaries', 'essayRubrics', 'extractionWarnings', 'confirmedByTeacher', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidAssessment(incoming(), userId);
+      allow update: if isSignedIn() &&
+                       isValidAssessment(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(assessmentId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'gradeClass', 'academicYear', 'teacherName', 'durationMinutes', 'sourceSoalFileName', 'sourceKisiFileName', 'pgKeys', 'pgTopics', 'pgQuestionSummaries', 'essayRubrics', 'extractionWarnings', 'confirmedByTeacher', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(assessmentId);
+    }
+
+    match /users/{userId}/students/{studentId} {
+      allow get: if isOwner(userId) && isValidId(studentId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(studentId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'className', 'absentNumber', 'nisn', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'className', 'absentNumber', 'nisn', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidStudent(incoming(), userId);
+      allow update: if isSignedIn() &&
+                       isValidStudent(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(studentId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'className', 'absentNumber', 'nisn', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(studentId);
+    }
+
+    match /users/{userId}/submissions/{submissionId} {
+      allow get: if isOwner(userId) && isValidId(submissionId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(submissionId) &&
+                       incoming().keys().hasAll(['userId', 'assessmentId', 'studentId', 'studentName', 'studentClass', 'absentNumber', 'pgAnswers', 'pgCorrectCount', 'essayResults', 'essayTotalScore', 'totalScore', 'finalGrade', 'teacherNote', 'pgPhotoPath', 'essayPhotoPaths', 'gradingStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'assessmentId', 'studentId', 'studentName', 'studentClass', 'absentNumber', 'pgAnswers', 'pgCorrectCount', 'essayResults', 'essayTotalScore', 'totalScore', 'finalGrade', 'teacherNote', 'pgPhotoPath', 'essayPhotoPaths', 'gradingStatus', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidSubmission(incoming(), userId);
+      allow update: if isSignedIn() &&
+                       isValidSubmission(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(submissionId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().assessmentId == existing().assessmentId &&
+                       incoming().studentId == existing().studentId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'studentClass', 'absentNumber', 'pgAnswers', 'pgCorrectCount', 'essayResults', 'essayTotalScore', 'totalScore', 'finalGrade', 'teacherNote', 'pgPhotoPath', 'essayPhotoPaths', 'gradingStatus', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(submissionId);
+    }
+  }
+}

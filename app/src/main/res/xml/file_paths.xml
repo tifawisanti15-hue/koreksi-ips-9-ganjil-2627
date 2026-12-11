@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="camera_images"
+        path="." />
+    <files-path
+        name="saved_sheets"
+        path="answer_sheets/" />
+    <files-path
+        name="exported_reports"
+        path="exports/" />
+</paths>

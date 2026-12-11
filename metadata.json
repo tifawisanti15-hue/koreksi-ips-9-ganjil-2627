@@ -1,0 +1,6 @@
+{
+  "name": "CERDAS IPS",
+  "description": "Aplikasi koreksi otomatis asesmen sumatif IPS kelas IX (40 Pilihan Ganda dan 5 Uraian) berbasis OCR, AI Vision, dan rubrik penilaian resmi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
