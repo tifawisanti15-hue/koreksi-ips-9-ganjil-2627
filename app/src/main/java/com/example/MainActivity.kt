@@ -93,6 +93,7 @@ import com.example.ui.components.ROUTE_DASHBOARD
 import com.example.ui.components.ROUTE_DATA_ASESMEN
 import com.example.ui.components.ROUTE_HASIL_KOREKSI
 import com.example.ui.components.ROUTE_KOREKSI_OTOMATIS
+import com.example.ui.components.ROUTE_PANDUAN
 import com.example.ui.components.ROUTE_PENGATURAN
 import com.example.ui.components.ROUTE_PESERTA_DIDIK
 import com.example.ui.components.ROUTE_REKAPITULASI
@@ -101,6 +102,7 @@ import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.AssessmentsScreen
 import com.example.ui.screens.AutoGradingScreen
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.GuideAndApkScreen
 import com.example.ui.screens.RecapScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudentResultScreen
@@ -676,6 +678,9 @@ private fun CerdasIpsNavHost(
                 onRestoreBackup = viewModel::restoreBackupJson,
                 onSignOut = onSignOut
             )
+        }
+        composable(ROUTE_PANDUAN) {
+            GuideAndApkScreen()
         }
     }
 }

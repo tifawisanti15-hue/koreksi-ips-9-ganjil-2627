@@ -15,7 +15,9 @@ import com.example.model.Student
 import com.example.model.Submission
 import com.example.model.TeacherSettings
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.GuideAndApkScreen
 import com.example.ui.theme.CerdasIpsTheme
+import com.example.util.ApkExportHelper
 import com.example.util.BackupHelper
 import com.example.util.BackupPayload
 import com.example.util.ExcelHelper
@@ -188,5 +190,23 @@ class ExampleRobolectricTest {
         val file = PdfReportHelper.createExportFile(context, "Rekap_Nilai_IPS_IX.pdf")
         assertTrue(file.parentFile?.exists() == true)
         assertEquals("Rekap_Nilai_IPS_IX.pdf", file.name)
+    }
+
+    @Test
+    fun guideAndApkScreen_rendersStepsAndApkControls() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val info = ApkExportHelper.inspectInstalledApk(context)
+        assertTrue(info.versionName.isNotBlank())
+
+        composeTestRule.setContent {
+            CerdasIpsTheme {
+                GuideAndApkScreen()
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("guide_screen_title").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("export_apk_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("share_apk_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("apk_distribution_url_input").performScrollTo().assertIsDisplayed()
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.HourglassTop
@@ -389,6 +390,13 @@ fun DashboardScreen(
                     desc = "Scan foto PG & tulisan tangan uraian atau input manual",
                     icon = Icons.Default.UploadFile,
                     onClick = { onNavigate(AppDestination.UNGGAH_JAWABAN) }
+                )
+                QuickStepTile(
+                    step = "?",
+                    title = "Panduan & Unduh APK",
+                    desc = "Langkah pemasangan aplikasi di HP Android, salin APK, dan panduan guru",
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    onClick = { onNavigate(AppDestination.PANDUAN) }
                 )
             }
         }

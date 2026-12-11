@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.automirrored.filled.FactCheck
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.UploadFile
@@ -68,6 +69,7 @@ const val ROUTE_HASIL_KOREKSI = "hasil_koreksi"
 const val ROUTE_REKAPITULASI = "rekapitulasi"
 const val ROUTE_ANALISIS = "analisis"
 const val ROUTE_PENGATURAN = "pengaturan"
+const val ROUTE_PANDUAN = "panduan"
 
 enum class AppDestination(
     val route: String,
@@ -83,7 +85,8 @@ enum class AppDestination(
     HASIL_KOREKSI(ROUTE_HASIL_KOREKSI, "Hasil Koreksi", "Hasil", Icons.AutoMirrored.Filled.FactCheck),
     REKAPITULASI(ROUTE_REKAPITULASI, "Rekapitulasi Nilai", "Rekap", Icons.Default.Assessment),
     ANALISIS(ROUTE_ANALISIS, "Analisis Hasil", "Analisis", Icons.Default.Analytics),
-    PENGATURAN(ROUTE_PENGATURAN, "Pengaturan", "Setelan", Icons.Default.Settings)
+    PENGATURAN(ROUTE_PENGATURAN, "Pengaturan", "Setelan", Icons.Default.Settings),
+    PANDUAN(ROUTE_PANDUAN, "Panduan & Unduh APK", "Panduan", Icons.AutoMirrored.Filled.HelpOutline)
 }
 
 @Composable
